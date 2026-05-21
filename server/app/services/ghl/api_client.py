@@ -20,7 +20,7 @@ class GHLAPIClient:
 
     @property
     def configured(self) -> bool:
-        return bool(self.api_key)
+        return bool(self.api_key and not self.api_key.startswith("your_"))
 
     async def create_funnel(self, subaccount_id: str, config: dict[str, Any]) -> dict[str, Any]:
         if not self.configured:
@@ -51,6 +51,20 @@ class GHLAPIClient:
             raise APINotSupportedError("Step updates are not supported by GHL API")
         if response.is_error:
             raise GHLAPIError(response.text)
+
+    async def funnel_analytics(self, ghl_funnel_id: str) -> dict[str, Any]:
+        if not self.configured:
+            raise APINotSupportedError("GHL API key is not configured")
+        async with httpx.AsyncClient(timeout=20) as client:
+            response = await client.get(
+                f"{self.base_url}/funnels/{ghl_funnel_id}/analytics",
+                headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"},
+            )
+        if response.status_code in {404, 405}:
+            raise APINotSupportedError("Funnel analytics endpoint is not available for this account")
+        if response.is_error:
+            raise GHLAPIError(response.text)
+        return response.json()
 
     async def health(self) -> bool:
         return self.configured

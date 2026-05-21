@@ -1,17 +1,22 @@
-export type FunnelStatus = "draft" | "active" | "paused";
+export type FunnelStatus = "draft" | "active" | "paused" | "complete";
 export type ClientStatus = "onboarding" | "active" | "paused";
 export type TicketStatus = "pending" | "in_progress" | "done";
 export type Priority = "low" | "medium" | "high";
-export type TemplateCategory = "lead_gen" | "booking" | "ecom" | "custom";
-export type StepType = "landing" | "optin" | "upsell" | "downsell" | "thankyou" | "booking" | "checkout";
+export type TemplateCategory = "lead_gen" | "booking" | "ecom" | "product_launch" | "custom";
+export type StepStatus = "pending" | "in_progress" | "completed" | "failed";
+export type CompletedBy = "agent" | "human";
 
 export interface FunnelStep {
   id: string;
   name: string;
-  type: StepType;
   order: number;
-  config: Record<string, unknown>;
-  ghlPageId?: string | null;
+  description: string | null;
+  agent_instructions: string | null;
+  status: StepStatus;
+  output: Record<string, unknown>;
+  completed_at: string | null;
+  completed_by: CompletedBy | null;
+  notes: string | null;
 }
 
 export interface FunnelSummary {
@@ -36,10 +41,14 @@ export interface Client {
   id: string;
   name: string;
   companyName: string;
+  phone: string | null;
+  email: string | null;
   subaccountId: string;
   roadmapUrl: string;
   status: ClientStatus;
   createdAt: string;
+  lastActivityAt: string | null;
+  tags: string[] | null;
 }
 
 export interface Ticket {
@@ -60,6 +69,22 @@ export interface FunnelTemplate {
   name: string;
   description: string;
   category: TemplateCategory;
-  steps: Array<Record<string, unknown>>;
+  steps: TemplateStepTemplate[];
   defaultConfig: Record<string, unknown>;
+}
+
+export interface TemplateStepTemplate {
+  key?: string | null;
+  name: string;
+  order?: number | null;
+  description: string;
+  agent_instructions: string;
+}
+
+export interface FunnelStepAnalytics {
+  stepId: string;
+  stepName: string;
+  views: number;
+  conversions: number;
+  conversionRate: number;
 }

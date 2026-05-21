@@ -24,7 +24,7 @@ export function DashboardPage() {
       <div className="grid grid-cols-4 gap-4">
         {stats.map((stat) => (
           <Card key={stat.label}>
-            <CardContent className="flex items-center justify-between">
+            <CardContent className="flex items-center justify-between p-5">
               <div>
                 <div className="text-sm text-slate-500">{stat.label}</div>
                 <div className="mt-2 text-3xl font-semibold">{stat.value}</div>
@@ -53,7 +53,9 @@ export function DashboardPage() {
               </tr>
             </thead>
             <tbody>
-              {funnels.map((funnel) => (
+              {funnels.length === 0 ? (
+                <tr><Td colSpan={5} className="py-10 text-center text-slate-500">No funnels yet. Get started by creating one.</Td></tr>
+              ) : funnels.map((funnel) => (
                 <tr key={funnel.id}>
                   <Td>
                     <Link className="font-medium text-primary" to={`/funnels/${funnel.id}`}>

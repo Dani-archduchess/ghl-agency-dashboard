@@ -1,6 +1,6 @@
 from typing import Any
 
-from app.services.ghl.api_client import APINotSupportedError, GHLAPIClient
+from app.services.ghl.api_client import APINotSupportedError, GHLAPIClient, GHLAPIError
 from app.services.ghl.playwright_client import PlaywrightClient
 
 
@@ -22,6 +22,14 @@ class HybridGHLIntegration:
             await self.api.update_funnel_step(ghl_funnel_id, step_id, updates)
         except APINotSupportedError:
             await self.playwright.update_funnel_step(ghl_funnel_id, step_id, updates)
+
+    async def funnel_analytics(self, ghl_funnel_id: str | None) -> dict[str, Any] | None:
+        if not ghl_funnel_id:
+            return None
+        try:
+            return await self.api.funnel_analytics(ghl_funnel_id)
+        except GHLAPIError:
+            return None
 
     async def health(self) -> bool:
         return await self.api.health()

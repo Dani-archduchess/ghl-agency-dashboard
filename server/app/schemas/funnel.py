@@ -3,27 +3,42 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from app.schemas.common import FunnelStatus, StepType
+from app.schemas.common import FunnelStatus
 
 
 class FunnelStepOut(BaseModel):
     id: str
     name: str
-    type: StepType
     order: int
-    config: dict[str, Any]
-    ghlPageId: str | None = None
+    description: str | None = None
+    agent_instructions: str | None = None
+    status: str = "pending"
+    output: dict[str, Any] = Field(default_factory=dict)
+    completed_at: datetime | None = None
+    completed_by: str | None = None
+    notes: str | None = None
 
     @classmethod
     def from_model(cls, step):
         return cls(
             id=step.id,
             name=step.name,
-            type=step.type,
             order=step.order,
-            config=step.config,
-            ghlPageId=step.ghl_page_id,
+            description=step.description,
+            agent_instructions=step.agent_instructions,
+            status=step.status,
+            output=step.output,
+            completed_at=step.completed_at,
+            completed_by=step.completed_by,
+            notes=step.notes,
         )
+
+
+class StepUpdate(BaseModel):
+    status: str | None = None
+    output: dict[str, Any] | None = None
+    notes: str | None = None
+    completed_by: str | None = None
 
 
 class FunnelSummary(BaseModel):
@@ -94,7 +109,6 @@ class FunnelCreate(BaseModel):
 class FunnelPatch(BaseModel):
     name: str | None = None
     status: FunnelStatus | None = None
-    steps: dict[str, dict[str, Any]] | None = None
 
 
 class FunnelClone(BaseModel):
@@ -109,3 +123,16 @@ class FunnelListResponse(BaseModel):
 
 class FunnelCreateResponse(FunnelDetail):
     clientRoadmapUrl: str
+
+
+class FunnelStepAnalytics(BaseModel):
+    stepId: str
+    stepName: str
+    views: int
+    conversions: int
+    conversionRate: float
+
+
+class FunnelAnalyticsResponse(BaseModel):
+    funnelId: str
+    analytics: list[FunnelStepAnalytics]

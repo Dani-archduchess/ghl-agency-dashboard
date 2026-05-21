@@ -11,16 +11,19 @@ class FunnelStatus(StrEnum):
     draft = "draft"
     active = "active"
     paused = "paused"
+    complete = "complete"
 
 
-class StepType(StrEnum):
-    landing = "landing"
-    optin = "optin"
-    upsell = "upsell"
-    downsell = "downsell"
-    thankyou = "thankyou"
-    booking = "booking"
-    checkout = "checkout"
+class StepStatus(StrEnum):
+    pending = "pending"
+    in_progress = "in_progress"
+    completed = "completed"
+    failed = "failed"
+
+
+class CompletedBy(StrEnum):
+    agent = "agent"
+    human = "human"
 
 
 class TicketStatus(StrEnum):
@@ -39,4 +42,5 @@ class TemplateCategory(StrEnum):
     lead_gen = "lead_gen"
     booking = "booking"
     ecom = "ecom"
+    product_launch = "product_launch"
     custom = "custom"
